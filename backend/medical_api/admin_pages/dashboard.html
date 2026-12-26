@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+  <link rel="stylesheet" href="/admin/static/style.css">
+  <script src="/admin/static/admin.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-gray-100">
+  <div class="home-section">
+    <header class="px-6 py-4" style="background-color: #11101D;">
+      <h1 id="page-title" class="text-xl font-semibold text-white"></h1>
+    </header>
+    <main class="max-w-7xl mx-auto px-6 py-6">
+      <div id="message" class="hidden"></div>
+      <div id="cards" class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-6"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section class="bg-white rounded-lg shadow p-6">
+          <h2 class="text-lg font-medium mb-4">Doctor accounts</h2>
+          <canvas id="status-chart"></canvas>
+        </section>
+        <section class="bg-white rounded-lg shadow p-6">
+          <h2 class="text-lg font-medium mb-4">Latest sign-ups</h2>
+          <ul id="latest-doctors" class="divide-y divide-gray-100"></ul>
+        </section>
+        <section class="bg-white rounded-lg shadow p-6">
+          <h2 class="text-lg font-medium mb-4">Latest predictions</h2>
+          <ul id="latest-predictions" class="divide-y divide-gray-100"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const CARDS = [
+      { key: 'doctors', label: 'Doctors', icon: 'bx-user', color: 'bg-blue-100 text-blue-600' },
+      { key: 'patients', label: 'Patients', icon: 'bx-group', color: 'bg-green-100 text-green-600' },
+      { key: 'visits', label: 'Visits', icon: 'bx-calendar', color: 'bg-yellow-100 text-yellow-600' },
+      { key: 'predictions', label: 'Predictions', icon: 'bx-line-chart', color: 'bg-purple-100 text-purple-600' },
+    ];
+
+    function showStats(stats) {
+      document.getElementById('cards').innerHTML = CARDS.map((card) => `
+        <div class="bg-white rounded-lg shadow p-6 flex items-center">
+          <i class="bx ${card.icon} text-2xl p-3 rounded-full ${card.color}"></i>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-600">${card.label}</p>
+            <p class="text-2xl font-semibold text-gray-900">${stats[card.key]}</p>
+          </div>
+        </div>`).join('');
+
+      new Chart(document.getElementById('status-chart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Pending', 'Approved', 'Rejected'],
+          datasets: [{
+            data: [stats.status.pending, stats.status.approved, stats.status.rejected],
+            backgroundColor: ['#F59E0B', '#10B981', '#EF4444'],
+          }],
+        },
+        options: { plugins: { legend: { position: 'bottom' } } },
+      });
+    }
+
+    function showList(id, rows) {
+      document.getElementById(id).innerHTML = rows.length
+        ? rows.map(([title, date, extra]) => `
+            <li class="py-3 flex justify-between items-center">
+              <div>
+                <p class="text-sm font-medium text-gray-900">${escapeHtml(title)}</p>
+                <p class="text-xs text-gray-500">${formatDate(date)}</p>
+              </div>
+              ${extra}
+            </li>`).join('')
+        : '<li class="py-3 text-sm text-gray-500">Nothing yet</li>';
+    }
+
+    setupPage('dashboard', 'Dashboard');
+    Promise.all([api('stats'), api('recent-activity')])
+      .then(([stats, activity]) => {
+        showStats(stats);
+        showList('latest-doctors', activity.doctors.map((doctor) =>
+          [doctor.full_name, doctor.created_at, statusBadge(doctor.status)]));
+        showList('latest-predictions', activity.predictions.map((prediction) =>
+          [prediction.doctor, prediction.created_at,
+            `<span class="text-sm text-gray-700">${escapeHtml(prediction.result)}</span>`]));
+      })
+      .catch((error) => showMessage(error.message, true));
+  </script>
+</body>
+</html>

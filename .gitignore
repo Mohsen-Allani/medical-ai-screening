@@ -1,0 +1,54 @@
+# Secrets and private data
+.env
+*.pem
+*.key
+*serviceAccount*.json
+google-services.json
+GoogleService-Info.plist
+key.properties
+*.jks
+*.keystore
+
+# Models, datasets and uploaded files
+backend/models/
+backend/uploads/
+*.pkl
+*.h5
+*.hdf5
+*.keras
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Flutter and Dart
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Android
+.gradle/
+local.properties
+gradlew
+gradlew.bat
+gradle-wrapper.jar
+GeneratedPluginRegistrant.java
+
+# iOS
+Pods/
+.symlinks/
+Generated.xcconfig
+flutter_export_environment.sh
+GeneratedPluginRegistrant.*
+xcuserdata/
+
+# Editors and system
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

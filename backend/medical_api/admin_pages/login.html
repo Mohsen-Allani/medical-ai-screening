@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+  <link rel="stylesheet" href="/admin/static/style.css">
+  <script src="/admin/static/admin.js"></script>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 to-teal-100">
+  <form id="login-form" class="bg-white rounded-2xl shadow-xl p-10 w-full max-w-md mx-4 space-y-6">
+    <div class="text-center">
+      <i class="bx bx-plus-medical text-5xl text-blue-600"></i>
+      <h1 class="text-3xl font-bold text-gray-800 mt-2">Medical apps</h1>
+      <h2 class="text-lg text-gray-600">Administration</h2>
+    </div>
+    <div id="message" class="hidden"></div>
+    <div>
+      <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+      <input type="email" id="email" required autocomplete="username"
+             class="block w-full px-4 py-3 border border-gray-300 rounded-lg">
+    </div>
+    <div>
+      <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+      <input type="password" id="password" required autocomplete="current-password"
+             class="block w-full px-4 py-3 border border-gray-300 rounded-lg">
+    </div>
+    <button class="w-full py-3 rounded-lg text-white font-medium bg-blue-600 hover:bg-blue-700">Log in</button>
+  </form>
+
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      try {
+        const response = await fetch('/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value,
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        localStorage.setItem(TOKEN_KEY, data.access_token);
+        window.location.href = '/admin/dashboard';
+      } catch (error) {
+        showMessage(error.message, true);
+      }
+    });
+  </script>
+</body>
+</html>

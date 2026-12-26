@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctors</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+  <link rel="stylesheet" href="/admin/static/style.css">
+  <script src="/admin/static/admin.js"></script>
+</head>
+<body class="bg-gray-100">
+  <div class="home-section">
+    <header class="px-6 py-4" style="background-color: #11101D;">
+      <h1 id="page-title" class="text-xl font-semibold text-white"></h1>
+    </header>
+    <main class="max-w-7xl mx-auto px-6 py-6">
+      <div id="message" class="hidden"></div>
+      <div class="bg-white shadow rounded-lg p-6 mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <label class="text-sm font-medium text-gray-700">Search
+          <input id="search" type="search" placeholder="Name or email"
+                 class="mt-1 w-full border border-gray-300 rounded-md p-2 font-normal">
+        </label>
+        <label class="text-sm font-medium text-gray-700">Status
+          <select id="status" class="mt-1 w-full border border-gray-300 rounded-md p-2 font-normal">
+            <option value="">All</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="bg-white shadow rounded-lg overflow-x-auto">
+        <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+          <h2 id="count" class="text-lg font-medium"></h2>
+          <div class="space-x-2">
+            <button data-bulk="approved" class="bg-green-600 hover:bg-green-700 text-white text-sm py-2 px-4 rounded">Approve selected</button>
+            <button data-bulk="rejected" class="bg-red-600 hover:bg-red-700 text-white text-sm py-2 px-4 rounded">Reject selected</button>
+          </div>
+        </div>
+        <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
+          <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
+            <tr>
+              <th class="px-6 py-3"><input type="checkbox" id="select-all" aria-label="Select all"></th>
+              <th class="px-6 py-3">Name</th>
+              <th class="px-6 py-3">Email</th>
+              <th class="px-6 py-3">Signed up</th>
+              <th class="px-6 py-3">Status</th>
+              <th class="px-6 py-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const rows = document.getElementById('rows');
+    const search = document.getElementById('search');
+    const status = document.getElementById('status');
+
+    const actionButton = (doctor, newStatus, label, color) =>
+      doctor.status === newStatus ? '' :
+        `<button data-id="${doctor.id}" data-status="${newStatus}" class="${color} hover:underline mr-3">${label}</button>`;
+
+    async function loadDoctors() {
+      try {
+        const doctors = await postJson('search-doctors', { query: search.value.trim(), status: status.value });
+        document.getElementById('count').textContent = `${doctors.length} doctor${doctors.length === 1 ? '' : 's'}`;
+        document.getElementById('select-all').checked = false;
+        rows.innerHTML = doctors.map((doctor) => `
+          <tr>
+            <td class="px-6 py-4"><input type="checkbox" value="${doctor.id}" aria-label="Select"></td>
+            <td class="px-6 py-4 font-medium">${escapeHtml(doctor.full_name)}</td>
+            <td class="px-6 py-4">${escapeHtml(doctor.email)}</td>
+            <td class="px-6 py-4">${formatDate(doctor.created_at)}</td>
+            <td class="px-6 py-4">${statusBadge(doctor.status)}</td>
+            <td class="px-6 py-4">
+              ${actionButton(doctor, 'approved', 'Approve', 'text-green-700')}
+              ${actionButton(doctor, 'rejected', 'Reject', 'text-red-700')}
+            </td>
+          </tr>`).join('');
+      } catch (error) {
+        showMessage(error.message, true);
+      }
+    }
+
+    async function updateStatus(ids, newStatus) {
+      if (!ids.length) {
+        showMessage('Select at least one doctor', true);
+        return;
+      }
+      try {
+        for (const id of ids) await postJson('doctor-status', { doctor_id: id, status: newStatus });
+        showMessage(`${ids.length} account${ids.length === 1 ? '' : 's'} ${newStatus}`);
+      } catch (error) {
+        showMessage(error.message, true);
+      }
+      loadDoctors();
+    }
+
+    setupPage('doctors', 'Doctors');
+    search.addEventListener('input', loadDoctors);
+    status.addEventListener('change', loadDoctors);
+    rows.addEventListener('click', (event) => {
+      const { id, status: newStatus } = event.target.dataset;
+      if (id) updateStatus([id], newStatus);
+    });
+    document.getElementById('select-all').addEventListener('change', (event) => {
+      rows.querySelectorAll('input').forEach((box) => { box.checked = event.target.checked; });
+    });
+    document.querySelectorAll('[data-bulk]').forEach((button) => {
+      button.addEventListener('click', () => {
+        updateStatus([...rows.querySelectorAll('input:checked')].map((box) => box.value), button.dataset.bulk);
+      });
+    });
+    loadDoctors();
+  </script>
+</body>
+</html>
