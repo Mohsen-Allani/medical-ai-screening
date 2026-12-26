@@ -2,11 +2,15 @@
 
 Two Flutter apps that help doctors screen for anemia from blood values and for diabetic retinopathy from eye photos, with one Flask server that a lab can host itself.
 
+![Demo of the two apps and the admin website](docs/demo.gif)
+
+[Watch the demo in full quality](docs/demo.mp4)
+
 ![Home screen, blood test result, eye photo analysis and patient list](docs/apps.png)
 
 ![The admin dashboard](docs/admin-dashboard.png)
 
-The screenshots use invented patients, a drawn eye and placeholder results, so they say nothing about the accuracy of the models. These apps are a research prototype and do not replace a medical diagnosis.
+The demo and the screenshots use invented patients, a drawn eye and placeholder results, so they say nothing about the accuracy of the models. These apps are a research prototype and do not replace a medical diagnosis.
 
 ## Background
 
