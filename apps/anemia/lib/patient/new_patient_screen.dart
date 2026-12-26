@@ -92,7 +92,6 @@ class _NewPatientScreenState extends State<NewPatientScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
                 child: Form(
                   key: _formKey,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,6 +155,7 @@ class _NewPatientScreenState extends State<NewPatientScreen> {
                                   ),
                                   style: const TextStyle(fontSize: 16),
                                   keyboardType: TextInputType.name,
+                                  autovalidateMode: AutovalidateMode.onUserInteraction,
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'Please enter the full name';
@@ -208,6 +208,7 @@ class _NewPatientScreenState extends State<NewPatientScreen> {
                                     ),
                                   ),
                                   style: const TextStyle(fontSize: 16),
+                                  autovalidateMode: AutovalidateMode.onUserInteraction,
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'Please select the date of birth';
@@ -279,6 +280,7 @@ class _NewPatientScreenState extends State<NewPatientScreen> {
                                     Icons.arrow_drop_down_rounded,
                                     color: Color(0xFF1976D2),
                                   ),
+                                  autovalidateMode: AutovalidateMode.onUserInteraction,
                                   validator: (value) {
                                     if (value == null) {
                                       return 'Please select a gender';
@@ -329,6 +331,7 @@ class _NewPatientScreenState extends State<NewPatientScreen> {
                                   ),
                                   style: const TextStyle(fontSize: 16),
                                   keyboardType: TextInputType.phone,
+                                  autovalidateMode: AutovalidateMode.onUserInteraction,
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'Please enter a phone number';
@@ -381,6 +384,7 @@ class _NewPatientScreenState extends State<NewPatientScreen> {
                                     ),
                                   ),
                                   style: const TextStyle(fontSize: 16),
+                                  autovalidateMode: AutovalidateMode.onUserInteraction,
                                   validator: (value) {
                                     if (value != null && value.isNotEmpty) {
                                       if (!RegExp(r'^\d{8}$').hasMatch(value)) {
