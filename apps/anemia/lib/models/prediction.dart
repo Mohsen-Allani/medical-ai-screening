@@ -24,7 +24,7 @@ class Prediction {
   final DateTime createdAt;
   final String inputType;
 
-  bool get isSick => result != 'Not sick';
+  bool get isMegaloblastic => result != 'Not megaloblastic';
   bool get isTest => patientId.isEmpty;
   String get formattedDate => DateFormat('MMM d, yyyy - h:mm a').format(createdAt);
   String get formattedProbability => '${(probability * 100).toStringAsFixed(1)}%';

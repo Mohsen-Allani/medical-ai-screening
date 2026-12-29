@@ -75,7 +75,7 @@ class RetinopathyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      title: 'Retinopathy Diagnosis',
+      title: 'Retinopathy Screening',
       theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
       routerConfig: _router,
     );

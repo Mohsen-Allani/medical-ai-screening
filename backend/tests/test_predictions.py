@@ -25,9 +25,9 @@ def test_blood_values_from_prediction_to_history(make_client):
     created = add_patient(client, headers)
 
     result = client.post("/predict", data=csv_file(), headers=headers).get_json()
-    assert result == {"prediction": "Sick", "probability": 0.9}
+    assert result == {"prediction": "Megaloblastic", "probability": 0.9}
 
-    operation = {"result": "Sick", "probability": 0.9, "inputs": {"Hb": "8.5"}}
+    operation = {"result": "Megaloblastic", "probability": 0.9, "inputs": {"Hb": "8.5"}}
     saved = client.post("/save_operation", json={**ids(created), "operation": operation}, headers=headers)
     assert saved.get_json()["patientName"] == "Alex Martin"
 
@@ -42,7 +42,7 @@ def test_blood_values_from_prediction_to_history(make_client):
 
     admin = auth(client.post("/admin/login", json=ADMIN).get_json()["access_token"])
     activity = client.get("/admin/api/recent-activity", headers=admin).get_json()
-    assert activity["predictions"][0]["result"] == "Sick"
+    assert activity["predictions"][0]["result"] == "Megaloblastic"
     assert "Alex Martin" not in str(activity)
 
 
@@ -50,7 +50,7 @@ def test_csv_with_several_rows_and_missing_column(make_client):
     client = make_client("anemia", StubForest())
     headers = sign_in(client)
     several = client.post("/predict", data=csv_file("Hb,VGM\n8,110\n14,90\n"), headers=headers)
-    assert [row["prediction"] for row in several.get_json()["results"]] == ["Sick", "Not sick"]
+    assert [row["prediction"] for row in several.get_json()["results"]] == ["Megaloblastic", "Not megaloblastic"]
     missing = client.post("/predict", data=csv_file("Hb\n8\n"), headers=headers)
     assert missing.status_code == 400
     assert "VGM" in missing.get_json()["error"]
@@ -67,7 +67,7 @@ def test_a_wrong_result_is_not_saved(make_client, change):
     client = make_client("anemia", StubForest())
     headers = sign_in(client)
     created = add_patient(client, headers)
-    good = {"result": "Sick", "probability": 0.9, "createdAt": "2026-01-05T10:00:00.000Z"}
+    good = {"result": "Megaloblastic", "probability": 0.9, "createdAt": "2026-01-05T10:00:00.000Z"}
 
     def save(operation):
         body = {**ids(created), "operation": operation}

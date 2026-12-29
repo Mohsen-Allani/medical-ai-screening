@@ -232,7 +232,7 @@ class _HomePatientState extends State<HomePatient> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Welcome to the anemia diagnosis app',
+                      'Welcome to the anemia screening app',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),

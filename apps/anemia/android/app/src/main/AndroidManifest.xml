@@ -3,7 +3,7 @@
     <!-- The lab server is reached over plain HTTP on the local network. -->
     <application
         android:usesCleartextTraffic="true"
-        android:label="Anemia Diagnosis"
+        android:label="Anemia Screening"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

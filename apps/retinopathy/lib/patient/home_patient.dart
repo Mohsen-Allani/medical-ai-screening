@@ -66,7 +66,7 @@ class _HomePatientState extends State<HomePatient> {
                 child: const Icon(Icons.medical_services_rounded, color: Colors.white, size: 60),
               ),
               Text(
-                'Welcome to the retinopathy diagnosis app',
+                'Welcome to the retinopathy screening app',
                 textAlign: TextAlign.center,
                 style: textTheme.headlineSmall,
               ),

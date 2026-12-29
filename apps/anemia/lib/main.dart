@@ -83,7 +83,7 @@ class AnemiaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      title: 'Anemia Diagnosis',
+      title: 'Anemia Screening',
       theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
       routerConfig: _router,
     );

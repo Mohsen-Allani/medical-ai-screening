@@ -4,7 +4,7 @@ import io
 import pickle
 
 
-LABELS = {0: "Not sick", 1: "Sick"}
+LABELS = {0: "Not megaloblastic", 1: "Megaloblastic"}
 
 
 class ModelUnavailable(Exception):
@@ -29,7 +29,7 @@ class Predictor:
 
 
 class AnemiaPredictor(Predictor):
-    """Random forest on 26 clinical and blood values, sent as a CSV file."""
+    """Random forest that looks for megaloblastic anemia in 26 values sent as a CSV file."""
 
     def load(self):
         with open(self.path, "rb") as file:

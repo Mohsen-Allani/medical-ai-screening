@@ -1,6 +1,6 @@
 {
-    "name": "Anemia Diagnosis",
-    "short_name": "Anemia Diagnosis",
+    "name": "Anemia Screening",
+    "short_name": "Anemia Screening",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

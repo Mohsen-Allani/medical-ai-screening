@@ -1,6 +1,6 @@
 {
-    "name": "Retinopathy Diagnosis",
-    "short_name": "Retinopathy Diagnosis",
+    "name": "Retinopathy Screening",
+    "short_name": "Retinopathy Screening",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

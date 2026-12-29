@@ -14,7 +14,7 @@ DOCTOR = {"email": "jane.doe@example.com", "password": "doctor-pass-1"}
 
 
 class StubForest:
-    """Predicts "sick" when hemoglobin (Hb) is low."""
+    """Predicts "Megaloblastic" when hemoglobin (Hb) is low."""
 
     feature_names_in_ = np.array(["Hb", "VGM"])
 

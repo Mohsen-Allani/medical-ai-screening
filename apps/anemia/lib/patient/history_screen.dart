@@ -53,7 +53,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
         prediction.patientId.toLowerCase().contains(text);
 
     final result = _selectedPredictionResult;
-    final inResult = result == null || result == 'All' || (result == 'Sick') == prediction.isSick;
+    final inResult =
+        result == null ||
+        result == 'All' ||
+        (result == 'Megaloblastic') == prediction.isMegaloblastic;
 
     final range = _selectedDateRange;
     final inRange =
@@ -216,9 +219,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                             ),
                                           ),
                                           DropdownMenuItem(
-                                            value: 'Not sick',
+                                            value: 'Not megaloblastic',
                                             child: Text(
-                                              '✅ Not sick',
+                                              '✅ Not megaloblastic',
                                               style: TextStyle(
                                                 color: Color(0xFF12151C),
                                                 fontSize: 14,
@@ -226,9 +229,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                             ),
                                           ),
                                           DropdownMenuItem(
-                                            value: 'Sick',
+                                            value: 'Megaloblastic',
                                             child: Text(
-                                              '⚠️ Sick',
+                                              '⚠️ Megaloblastic',
                                               style: TextStyle(
                                                 color: Color(0xFF12151C),
                                                 fontSize: 14,
@@ -336,9 +339,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                               ),
                                             ),
                                             DropdownMenuItem(
-                                              value: 'Not sick',
+                                              value: 'Not megaloblastic',
                                               child: Text(
-                                                '✅ Not sick',
+                                                '✅ Not megaloblastic',
                                                 style: TextStyle(
                                                   color: Color(0xFF12151C),
                                                   fontSize: 14,
@@ -346,9 +349,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                               ),
                                             ),
                                             DropdownMenuItem(
-                                              value: 'Sick',
+                                              value: 'Megaloblastic',
                                               child: Text(
-                                                '⚠️ Sick',
+                                                '⚠️ Megaloblastic',
                                                 style: TextStyle(
                                                   color: Color(0xFF12151C),
                                                   fontSize: 14,
@@ -399,7 +402,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         itemCount: _filteredPredictions.length,
                         itemBuilder: (context, index) {
                           final prediction = _filteredPredictions[index];
-                          final isNotSick = !prediction.isSick;
+                          final isNotMegaloblastic = !prediction.isMegaloblastic;
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 16.0),
                             child: Card(
@@ -430,7 +433,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
-                                                      'Patient: ${prediction.patientName}',
+                                                      prediction.patientName,
                                                       style: const TextStyle(
                                                         color: Color(0xFF12151C),
                                                         fontSize: 18,
@@ -448,11 +451,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                         ),
                                         const SizedBox(width: 8),
                                         Container(
-                                          width: 100,
                                           height: 36,
+                                          padding: const EdgeInsets.symmetric(horizontal: 10),
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
-                                              colors: isNotSick
+                                              colors: isNotMegaloblastic
                                                   ? [
                                                       const Color(0xFF249689),
                                                       const Color(0xFF39D2C0),
@@ -470,7 +473,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                             mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
                                               Icon(
-                                                isNotSick
+                                                isNotMegaloblastic
                                                     ? Icons.check_circle_rounded
                                                     : Icons.warning_rounded,
                                                 color: Colors.white,
@@ -478,7 +481,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                               ),
                                               const SizedBox(width: 3),
                                               Text(
-                                                isNotSick ? 'Not sick' : 'Sick',
+                                                isNotMegaloblastic
+                                                    ? 'Not megaloblastic'
+                                                    : 'Megaloblastic',
                                                 style: TextStyle(
                                                   color: Colors.white,
                                                   fontSize: 14,
@@ -551,7 +556,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                             Text(
                                               prediction.formattedProbability,
                                               style: TextStyle(
-                                                color: isNotSick
+                                                color: isNotMegaloblastic
                                                     ? const Color(0xFF02CA79)
                                                     : const Color(0xFFE65454),
                                                 fontSize: 18,

@@ -22,6 +22,7 @@ Future<void> sharePatientReport(String patientId) async {
             style: pw.TextStyle(fontSize: 28, fontWeight: pw.FontWeight.bold),
           ),
         ),
+        pw.Text('Screening results. They do not replace a medical diagnosis.'),
         pw.SizedBox(height: 16),
         pw.Text('Patient information', style: title),
         pw.Divider(),

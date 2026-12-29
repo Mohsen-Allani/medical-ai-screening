@@ -10,7 +10,7 @@ class PredictionDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isNotSick = !prediction.isSick;
+    final isNotMegaloblastic = !prediction.isMegaloblastic;
 
     final inputs = prediction.data['inputs'] as Map<String, dynamic>? ?? {};
     final optionalFields = prediction.data['optionalFields'] as Map<String, dynamic>? ?? {};
@@ -102,7 +102,7 @@ class PredictionDetailsPage extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
-                                  colors: isNotSick
+                                  colors: isNotMegaloblastic
                                       ? [const Color(0xFF34D399), const Color(0xFF10B981)]
                                       : [const Color(0xFFF87171), const Color(0xFFEF4444)],
                                   begin: Alignment.topLeft,
@@ -111,7 +111,7 @@ class PredictionDetailsPage extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(30),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: isNotSick
+                                    color: isNotMegaloblastic
                                         ? const Color(0xFF34D399).withValues(alpha: 0.3)
                                         : const Color(0xFFF87171).withValues(alpha: 0.3),
                                     blurRadius: 8,
@@ -122,13 +122,15 @@ class PredictionDetailsPage extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Icon(
-                                    isNotSick ? Icons.check_circle_rounded : Icons.warning_rounded,
+                                    isNotMegaloblastic
+                                        ? Icons.check_circle_rounded
+                                        : Icons.warning_rounded,
                                     color: Colors.white,
                                     size: 18,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    isNotSick ? 'Not sick' : 'Sick',
+                                    isNotMegaloblastic ? 'Not megaloblastic' : 'Megaloblastic',
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 14,
@@ -168,7 +170,7 @@ class PredictionDetailsPage extends StatelessWidget {
                               Text(
                                 prediction.formattedProbability,
                                 style: TextStyle(
-                                  color: isNotSick
+                                  color: isNotMegaloblastic
                                       ? const Color(0xFF10B981)
                                       : const Color(0xFFEF4444),
                                   fontSize: 28,
