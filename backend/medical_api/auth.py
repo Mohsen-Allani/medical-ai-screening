@@ -13,6 +13,7 @@ from flask_jwt_extended import (
     get_jwt_identity,
     verify_jwt_in_request,
 )
+from pymongo.collation import Collation
 
 from .database import admins, doctors, find_doctor
 
@@ -20,6 +21,7 @@ bp = Blueprint("auth", __name__)
 
 PENDING, APPROVED, REJECTED = "pending", "approved", "rejected"
 EMAIL_PATTERN = re.compile(r"[\w.+-]+@([\w-]+\.)+[\w-]{2,}")
+MAX_PASSWORD_BYTES = 72  # bcrypt cannot read more
 
 
 def hash_password(password):
@@ -27,7 +29,13 @@ def hash_password(password):
 
 
 def password_matches(password, account):
-    return bcrypt.checkpw(password.encode(), account["password"])
+    password = password.encode()
+    return len(password) <= MAX_PASSWORD_BYTES and bcrypt.checkpw(password, account["password"])
+
+
+def account_with_email(accounts, email):
+    """Capital letters do not make a different email address."""
+    return accounts.find_one({"email": email}, collation=Collation("en", strength=2))
 
 
 def json_body():
@@ -47,6 +55,19 @@ def text_fields(*names):
 def check_new_password(password):
     if len(password) < 8 or not re.search(r"[A-Za-z]", password) or not re.search(r"\d", password):
         abort(400, "The password needs at least 8 characters, one letter and one digit")
+    if len(password.encode()) > MAX_PASSWORD_BYTES:
+        abort(400, "The password is too long")
+
+
+def read_date(value):
+    """Check a date sent by an app. Without one, use the current time."""
+    if value is None:
+        return datetime.now(timezone.utc).isoformat()
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (AttributeError, ValueError):
+        abort(400, "Invalid date")
+    return value
 
 
 def doctor_required(approved=False):
@@ -57,7 +78,7 @@ def doctor_required(approved=False):
         def wrapper(*args, **kwargs):
             verify_jwt_in_request()
             g.doctor = find_doctor(get_jwt_identity()) if get_jwt().get("role") == "doctor" else None
-            if g.doctor is None:
+            if g.doctor is None or g.doctor["status"] == REJECTED:
                 abort(401, "Doctor account required")
             if approved and g.doctor["status"] != APPROVED:
                 abort(403, "This account is not approved yet")
@@ -83,7 +104,7 @@ def create_default_admin(app):
     """Create the first admin from ADMIN_EMAIL and ADMIN_PASSWORD."""
     email, password = app.config["ADMIN_EMAIL"], app.config["ADMIN_PASSWORD"]
     with app.app_context():
-        if email and password and not admins().find_one({"email": email}):
+        if email and password and not account_with_email(admins(), email):
             admins().insert_one(
                 {
                     "email": email,
@@ -97,7 +118,7 @@ def create_default_admin(app):
 @bp.post("/admin/login")
 def admin_login():
     email, password = text_fields("email", "password")
-    admin = admins().find_one({"email": email})
+    admin = account_with_email(admins(), email)
     if not admin or not password_matches(password, admin):
         abort(401, "Invalid email or password")
     token = create_access_token(str(admin["_id"]), additional_claims={"role": "admin"})
@@ -110,7 +131,7 @@ def signup():
     if not EMAIL_PATTERN.fullmatch(email):
         abort(400, "Invalid email address")
     check_new_password(password)
-    if doctors().find_one({"email": email}):
+    if account_with_email(doctors(), email):
         abort(400, "This email is already registered")
 
     names = re.findall(r"[a-zA-Z]+", email.split("@")[0])
@@ -131,9 +152,11 @@ def signup():
 @bp.post("/login")
 def login():
     email, password = text_fields("email", "password")
-    doctor = doctors().find_one({"email": email})
+    doctor = account_with_email(doctors(), email)
     if not doctor or not password_matches(password, doctor):
         abort(401, "Invalid email or password")
+    if doctor["status"] == REJECTED:
+        abort(403, "This account was not approved")
     token = create_access_token(str(doctor["_id"]), additional_claims={"role": "doctor"})
     return jsonify(
         message="Login successful",
@@ -175,7 +198,8 @@ def change_email():
         abort(403, "Password is incorrect")
     if not EMAIL_PATTERN.fullmatch(new_email):
         abort(400, "Invalid email address")
-    if doctors().find_one({"email": new_email}):
+    owner = account_with_email(doctors(), new_email)
+    if owner and owner["_id"] != g.doctor["_id"]:
         abort(400, "This email is already registered")
     doctors().update_one({"_id": g.doctor["_id"]}, {"$set": {"email": new_email}})
     return jsonify(message="Email updated successfully")

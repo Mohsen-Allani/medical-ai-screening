@@ -1,5 +1,5 @@
 import pytest
-from conftest import ADMIN, DOCTOR, auth, sign_in
+from conftest import ADMIN, DOCTOR, add_patient, auth, sign_in
 
 
 @pytest.fixture
@@ -30,6 +30,7 @@ def test_pending_doctor_cannot_manage_patients(client):
         {"email": "not-an-email", "password": "doctor-pass-1"},
         {"email": "a@example.com", "password": "short1"},
         {"email": "a@example.com", "password": "only-letters"},
+        {"email": "a@example.com", "password": "a1" * 40},
         {"email": {"$ne": None}, "password": "doctor-pass-1"},
         {},
     ],
@@ -77,3 +78,29 @@ def test_admin_pages_and_search(client):
     assert "password" not in found[0]
     none = client.post("/admin/api/search-doctors", json={"query": ".*"}, headers=admin).get_json()
     assert none == []
+
+
+def test_a_very_long_password_is_refused_at_login(client):
+    sign_in(client)
+    assert client.post("/login", json={**DOCTOR, "password": "a1" * 40}).status_code == 401
+
+
+def test_capital_letters_do_not_make_a_new_email(client):
+    sign_in(client)
+    same = {**DOCTOR, "email": DOCTOR["email"].title()}
+    assert client.post("/signup", json=same).status_code == 400
+    assert client.post("/login", json=same).status_code == 200
+
+
+def test_a_rejected_doctor_loses_access(client):
+    headers = sign_in(client)
+    created = add_patient(client, headers)
+    doctor_id = client.post("/login", json=DOCTOR).get_json()["doctor_id"]
+    admin = auth(client.post("/admin/login", json=ADMIN).get_json()["access_token"])
+    body = {"doctor_id": doctor_id, "status": "rejected"}
+    assert client.post("/admin/api/doctor-status", json=body, headers=admin).status_code == 200
+
+    assert client.post("/get_patients", headers=headers).status_code == 401
+    visits = client.post("/get_visits", json={"patient_id": created["patientId"]}, headers=headers)
+    assert visits.status_code == 401
+    assert client.post("/login", json=DOCTOR).status_code == 403

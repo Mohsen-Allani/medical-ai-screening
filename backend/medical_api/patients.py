@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 from flask import Blueprint, abort, g, jsonify
 
-from .auth import doctor_required, json_body
+from .auth import doctor_required, json_body, read_date
 from .database import doctors, find_patient
 
 bp = Blueprint("patients", __name__)
@@ -21,6 +21,8 @@ def read_patient_fields(data):
     for name, label in (("phoneNumber", "phone number"), ("nationalId", "national ID")):
         if name in fields and not re.fullmatch(r"\d{8}", str(fields[name])):
             abort(400, f"The {label} must have exactly 8 digits")
+    if "age" in fields and not (re.fullmatch(r"\d{1,3}", str(fields["age"])) and int(fields["age"]) <= 130):
+        abort(400, "The age must be a number between 0 and 130")
     return fields
 
 
@@ -34,7 +36,7 @@ def own_patient(patient_id, collection="patients"):
 def new_visit(data):
     return {
         "id": str(uuid.uuid4()),
-        "createdAt": data.get("createdAt") or datetime.now(timezone.utc).isoformat(),
+        "createdAt": read_date(data.get("createdAt")),
         "notes": data.get("notes"),
         "operations": [],
     }

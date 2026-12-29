@@ -54,6 +54,28 @@ def test_csv_with_several_rows_and_missing_column(make_client):
     missing = client.post("/predict", data=csv_file("Hb\n8\n"), headers=headers)
     assert missing.status_code == 400
     assert "VGM" in missing.get_json()["error"]
+    empty = client.post("/predict", data=csv_file("Hb,VGM\n,110\n"), headers=headers)
+    assert empty.status_code == 400
+    assert "Hb" in empty.get_json()["error"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"result": "Cured"}, {"probability": 7}, {"probability": None}, {"createdAt": 5}, {"createdAt": "soon"}],
+)
+def test_a_wrong_result_is_not_saved(make_client, change):
+    client = make_client("anemia", StubForest())
+    headers = sign_in(client)
+    created = add_patient(client, headers)
+    good = {"result": "Sick", "probability": 0.9, "createdAt": "2026-01-05T10:00:00.000Z"}
+
+    def save(operation):
+        body = {**ids(created), "operation": operation}
+        return client.post("/save_operation", json=body, headers=headers).status_code
+
+    assert save({**good, **change}) == 400
+    assert save(good) == 201
+    assert len(client.get("/predictions", headers=headers).get_json()["predictions"]) == 1
 
 
 def test_missing_model_is_reported_not_invented(make_client):

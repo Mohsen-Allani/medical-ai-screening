@@ -1,14 +1,13 @@
 """Predictions: run the model, save the result in a visit, list the history."""
 
 import uuid
-from datetime import datetime, timezone
 from pathlib import Path
 
 from flask import Blueprint, abort, current_app, g, jsonify, request, send_from_directory
 
-from .auth import APPROVED, REJECTED, doctor_required, json_body
+from .auth import APPROVED, doctor_required, json_body, read_date
 from .database import add_operation, doctors, find_patient, find_visit
-from .predictors import ModelUnavailable
+from .predictors import LABELS, ModelUnavailable
 
 bp = Blueprint("predictions", __name__)
 
@@ -32,7 +31,7 @@ def run_model(app_name, content):
     if current_app.config["APP_NAME"] != app_name:
         abort(404, f"This server does not run the {app_name} model")
     status = g.doctor["status"]
-    if status == REJECTED or (status != APPROVED and g.doctor["trial_count"] >= FREE_TRIALS):
+    if status != APPROVED and g.doctor["trial_count"] >= FREE_TRIALS:
         abort(403, "Your account must be approved to make more predictions")
     try:
         result = current_app.extensions["predictor"].predict(content)
@@ -43,6 +42,12 @@ def run_model(app_name, content):
     if status != APPROVED:
         doctors().update_one({"_id": g.doctor["_id"]}, {"$inc": {"trial_count": 1}})
     return result
+
+
+def read_probability(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1:
+        abort(400, "The probability must be between 0 and 1")
+    return float(value)
 
 
 def own_visit(data):
@@ -98,10 +103,11 @@ def save_operation():
     data = json_body()
     patient, visit = own_visit(data)
     operation = data.get("operation")
-    if not isinstance(operation, dict) or not operation.get("result"):
-        abort(400, "Missing operation")
+    if not isinstance(operation, dict) or operation.get("result") not in LABELS.values():
+        abort(400, "Missing or unknown result")
+    operation["probability"] = read_probability(operation.get("probability"))
+    operation["createdAt"] = read_date(operation.get("createdAt"))
     operation.setdefault("operationId", str(uuid.uuid4()))
-    operation.setdefault("createdAt", datetime.now(timezone.utc).isoformat())
     add_operation(g.doctor["_id"], patient["patientId"], visit["id"], operation)
     return jsonify(message="Prediction saved", patientName=patient["name"]), 201
 
@@ -118,16 +124,16 @@ def save_prediction():
         stage = data.get(f"{eye}Stage")
         if stage is None:
             continue
-        if stage not in STAGES:
+        if type(stage) is not int or stage not in STAGES:
             abort(400, "The stage must be between 0 and 4")
-        eyes[eye] = (stage, float(data.get(f"{eye}Confidence") or 0))
+        eyes[eye] = (stage, read_probability(data.get(f"{eye}Confidence")))
     if not eyes:
         abort(400, "Analyze at least one eye before saving")
 
     sick = any(stage > 0 for stage, _ in eyes.values())
     operation = {
         "operationId": str(uuid.uuid4()),
-        "createdAt": data.get("createdAt") or datetime.now(timezone.utc).isoformat(),
+        "createdAt": read_date(data.get("createdAt")),
         "inputType": "Image",
         "result": "Sick" if sick else "Not sick",
         "probability": max(conf for stage, conf in eyes.values() if (stage > 0) == sick),

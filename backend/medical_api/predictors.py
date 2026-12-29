@@ -4,6 +4,9 @@ import io
 import pickle
 
 
+LABELS = {0: "Not sick", 1: "Sick"}
+
+
 class ModelUnavailable(Exception):
     """The model file is missing on this server."""
 
@@ -26,9 +29,7 @@ class Predictor:
 
 
 class AnemiaPredictor(Predictor):
-    """Random forest on 26 blood values, sent as a CSV file."""
-
-    LABELS = {0: "Not sick", 1: "Sick"}
+    """Random forest on 26 clinical and blood values, sent as a CSV file."""
 
     def load(self):
         with open(self.path, "rb") as file:
@@ -45,12 +46,15 @@ class AnemiaPredictor(Predictor):
         missing = [name for name in columns if name not in rows.columns]
         if missing:
             raise ValueError(f"Missing columns: {', '.join(missing)}")
-        rows = rows[columns]
+        rows = rows[columns].apply(pd.to_numeric, errors="coerce")
+        incomplete = rows.columns[rows.isna().any()]
+        if len(incomplete):
+            raise ValueError(f"Missing or invalid values: {', '.join(incomplete)}")
 
         predictions = self.model.predict(rows)
         probabilities = self.model.predict_proba(rows).max(axis=1)
         return [
-            {"prediction": self.LABELS.get(int(value), str(value)), "probability": float(probability)}
+            {"prediction": LABELS.get(int(value), str(value)), "probability": float(probability)}
             for value, probability in zip(predictions, probabilities)
         ]
 

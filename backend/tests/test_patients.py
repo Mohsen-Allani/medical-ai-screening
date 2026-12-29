@@ -32,8 +32,9 @@ def test_add_search_and_edit(client):
         assert client.post("/edit_patient", json=body, headers=headers).status_code == 200
         assert patients(client, headers)[0]["nationalId"] == national_id
 
-    body["updates"] = {"phoneNumber": "123"}
-    assert client.post("/edit_patient", json=body, headers=headers).status_code == 400
+    for wrong in ({"phoneNumber": "123"}, {"age": "abc"}, {"age": 200}):
+        body["updates"] = wrong
+        assert client.post("/edit_patient", json=body, headers=headers).status_code == 400
 
 
 def test_trash_keeps_the_visits(client):
