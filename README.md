@@ -2,21 +2,24 @@
 
 Two Flutter apps that help doctors screen for anemia from blood values and for diabetic retinopathy from eye photos, with one Flask server that a lab can host itself.
 
-![Demo of the two apps and the admin website](docs/demo.gif)
-
-[Watch the demo in full quality](docs/demo.mp4)
+![Demo of the two apps and the admin website](docs/demo.webp)
 
 ![Home screen, blood test result, eye photo analysis and patient list](docs/apps.png)
 
 ![The admin dashboard](docs/admin-dashboard.png)
 
-The demo and the screenshots use invented patients, a drawn eye and placeholder results, so they say nothing about the accuracy of the models. These apps are a research prototype and do not replace a medical diagnosis.
+The demo and the pictures use invented patients, a drawn eye and placeholder results, so they say nothing about the accuracy of the models. These apps are a research prototype and do not replace a medical diagnosis.
 
 ## Background
 
 I worked on this project during my summer 2025 internship at the Laboratory of Technology and Medical Imaging (LTIM-LR12ES06), Faculty of Medicine of Monastir, Tunisia.
 
-The lab gave me a version that ran on Firebase and needed to host it on its own servers. I moved it to a Flask server with a MongoDB database, then added features, navigation and new screens to the mobile apps.
+The version I received was a single app for both diseases, with an admin website. Both kept their data in Firebase, and the models ran on Hugging Face. The lab wanted everything on its own servers, so I:
+
+- wrote a Flask server with a MongoDB database that handles accounts, patients, visits and predictions, and runs the models itself
+- split the app in two, one for anemia and one for diabetic retinopathy
+- moved the admin website to the same server, with a page that stores new training data there
+- limited new doctors to five trial predictions until their account is approved
 
 ## What it does
 
@@ -28,13 +31,9 @@ The lab gave me a version that ran on Firebase and needed to host it on its own 
 
 ## How it works
 
-```
-Flutter app  ── HTTP + JWT ──>  Flask API  ──>  MongoDB
-Admin website ───────────────>     │
-                                   └──>  random forest or Inception model
-```
+![A doctor's phone sends blood values or an eye photo to the Flask server, which runs the model and returns the result. Saved results go to MongoDB](docs/how-it-works.webp)
 
-The same server code runs once for each app, with a separate database, model and port.
+The apps talk to the server over HTTP, with a token (JWT) that identifies the doctor. The same server code runs once for each app, with a separate database, model and port.
 
 ## Run the server
 

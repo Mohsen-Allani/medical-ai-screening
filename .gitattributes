@@ -1,5 +1,4 @@
 * text=auto eol=lf
 *.png binary
 *.jpeg binary
-*.gif binary
-*.mp4 binary
+*.webp binary
