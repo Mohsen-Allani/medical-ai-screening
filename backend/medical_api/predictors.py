@@ -1,8 +1,8 @@
 """The two models. They load on first use, so the API also runs without them."""
 
 import io
+import os
 import pickle
-
 
 LABELS = {0: "Not megaloblastic", 1: "Megaloblastic"}
 
@@ -65,9 +65,11 @@ class RetinopathyPredictor(Predictor):
     IMAGE_SIZE = (299, 299)
 
     def load(self):
+        # On some processors oneDNN makes a prediction take minutes instead of a second.
+        os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
         import tensorflow as tf
 
-        return tf.keras.models.load_model(self.path)
+        return tf.keras.models.load_model(self.path, compile=False)
 
     def predict(self, image_bytes):
         import numpy as np

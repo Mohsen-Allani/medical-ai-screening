@@ -5,6 +5,6 @@ pymongo
 bcrypt
 python-dotenv
 pandas
-scikit-learn
+scikit-learn==1.6.1  # the version that saved the anemia model
 numpy
 pillow
