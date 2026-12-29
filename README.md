@@ -14,7 +14,8 @@ I worked on this project during my summer 2025 internship at the Laboratory of T
 
 The version I received was a single app for both diseases, with an admin website. Both kept their data in Firebase, and the models ran on Hugging Face. The lab wanted everything on its own servers, so I:
 
-- wrote a Flask server with a MongoDB database that handles accounts, patients, visits and predictions, and runs the models itself
+- wrote a Flask server with a MongoDB database that handles accounts, patients, visits and predictions
+- moved the two models from Hugging Face to that server, so predictions run locally
 - split the app in two, one for anemia and one for diabetic retinopathy
 - moved the admin website to the same server, with a page that stores new training data there
 - limited new doctors to five trial predictions until their account is approved
