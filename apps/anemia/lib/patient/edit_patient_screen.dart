@@ -290,6 +290,7 @@ class _EditPatientScreenState extends State<EditPatientScreen> {
                         ),
                         child: TextFormField(
                           controller: _nationalIdController,
+                          keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
                             labelText: 'National ID (optional)',
                             border: InputBorder.none,

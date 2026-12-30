@@ -345,6 +345,7 @@ class _NewPatientScreenState extends State<NewPatientScreen> {
                                 const SizedBox(height: 16),
                                 TextFormField(
                                   controller: _nationalIdController,
+                                  keyboardType: TextInputType.number,
                                   textInputAction: TextInputAction.done,
                                   decoration: InputDecoration(
                                     labelText: 'National ID (optional)',

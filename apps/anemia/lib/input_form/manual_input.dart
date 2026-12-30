@@ -70,7 +70,10 @@ class _ManualInputScreenState extends State<ManualInputScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
     try {
-      final inputs = _controllers.map((column, field) => MapEntry(column, field.text.trim()));
+      // French keyboards write 8,6 where the model expects 8.6.
+      final inputs = _controllers.map(
+        (column, field) => MapEntry(column, field.text.trim().replaceAll(',', '.')),
+      );
       final csv = const ListToCsvConverter().convert([
         inputs.keys.toList(),
         inputs.values.toList(),
@@ -175,6 +178,8 @@ class _ManualInputScreenState extends State<ManualInputScreen> {
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         controller: controller,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textInputAction: TextInputAction.next,
         decoration: InputDecoration(
           labelText: label,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
