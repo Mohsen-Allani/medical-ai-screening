@@ -18,7 +18,8 @@ class PredictionDetailsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        // Hidden by the gradient, but Android reads it to choose dark status bar icons.
+        backgroundColor: const Color(0xFFE3F2FD),
         elevation: 0,
         leading: CustomBackButton(fallbackRoute: '/home-patient'),
         title: const Text(
