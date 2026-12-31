@@ -2,9 +2,9 @@
 
 Two Flutter apps for doctors: one screens for megaloblastic anemia from a blood test, the other for diabetic retinopathy from eye photos. Both use a Flask server that a lab can host itself.
 
-![Demo of the two apps and the admin website](docs/demo.webp)
+![A morning at a clinic: a doctor uses the two apps with two patients, then the lab approves a new doctor](docs/demo.webp)
 
-The patients are invented and the eyes are drawings. The results support a doctor and do not replace a medical diagnosis.
+The people are invented and the eyes are drawings. The results support a doctor and do not replace a medical diagnosis.
 
 ![Home screen, blood test result, eye photo analysis and prediction history](docs/apps.png)
 
